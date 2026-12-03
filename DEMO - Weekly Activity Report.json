@@ -1,0 +1,842 @@
+{
+  "name": "DEMO - Weekly Activity Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "id": "schedule_trigger",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Leads"
+        },
+        "options": {}
+      },
+      "id": "sheets_leads",
+      "name": "Get Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -608
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "l1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "Leads"
+            },
+            {
+              "id": "l2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.timestamp }}"
+            },
+            {
+              "id": "l3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Lead: {{ $json.Name }} ({{ $json.Email }}) - {{ $json.Message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_leads",
+      "name": "Tag Leads",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        -608
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Rejected"
+        },
+        "options": {}
+      },
+      "id": "sheets_rejected",
+      "name": "Get Rejected",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "Rejected"
+            },
+            {
+              "id": "r2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "r3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Rejected submission: {{ $json.Name }} ({{ $json.Email }}) - {{ $json.Message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_rejected",
+      "name": "Tag Rejected",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Triage Log"
+        },
+        "options": {}
+      },
+      "id": "sheets_triage",
+      "name": "Get Triage Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        -208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "t1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "Triage Log"
+            },
+            {
+              "id": "t2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "t3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Email triaged: \"{{ $json.Subject }}\" from {{ $json.From }} - category {{ $json.Category }}, sentiment {{ $json.Sentiment }}, urgency {{ $json.Urgency }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_triage",
+      "name": "Tag Triage Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "QA Log"
+        },
+        "options": {}
+      },
+      "id": "sheets_qa",
+      "name": "Get QA Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "q1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "QA Log"
+            },
+            {
+              "id": "q2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "q3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Question answered: \"{{ $json.Question }}\" -> {{ $json.Answer }} (source: {{ $json.Source }})"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_qa",
+      "name": "Tag QA Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Chatbot Log"
+        },
+        "options": {}
+      },
+      "id": "sheets_chatbot",
+      "name": "Get Chatbot Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        208
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "Chatbot Log"
+            },
+            {
+              "id": "c2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "c3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Chatbot handled session {{ $json['Session ID'] }}: \"{{ $json.Message }}\" -> {{ $json.Answer }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_chatbot",
+      "name": "Tag Chatbot Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Handoff Log"
+        },
+        "options": {}
+      },
+      "id": "sheets_handoff",
+      "name": "Get Handoff Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        400
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "Handoff Log"
+            },
+            {
+              "id": "h2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "h3",
+              "name": "summary",
+              "type": "string",
+              "value": "=Human handoff for session {{ $json['Session ID'] }}: \"{{ $json.Message }}\" (status: {{ $json.Status }})"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_handoff",
+      "name": "Tag Handoff Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "CRM Intake Log"
+        },
+        "options": {}
+      },
+      "id": "sheets_crm",
+      "name": "Get CRM Intake Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        272,
+        608
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cr1",
+              "name": "sourceTab",
+              "type": "string",
+              "value": "CRM Intake Log"
+            },
+            {
+              "id": "cr2",
+              "name": "entryDate",
+              "type": "string",
+              "value": "={{ $json.Timestamp }}"
+            },
+            {
+              "id": "cr3",
+              "name": "summary",
+              "type": "string",
+              "value": "=CRM intake: {{ $json.Name }} from {{ $json.Company }} ({{ $json.Email }}) - {{ $json.Message }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set_crm",
+      "name": "Tag CRM Intake Log",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        480,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 7
+      },
+      "id": "merge_all",
+      "name": "Merge All Tabs",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        704,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "fd1",
+              "leftValue": "={{ $json.entryDate }}",
+              "rightValue": "={{ $now.minus({ days: 7 }) }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "filter_7days",
+      "name": "Filter Last 7 Days",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        928,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "weeklyActivity",
+        "options": {}
+      },
+      "id": "aggregate_all",
+      "name": "Aggregate All",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1152,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an assistant that writes a short, friendly, plain-language weekly report for a small business owner. You are given a list of automation activity log entries from the past 7 days, covering: new leads, rejected form submissions, AI inbox triage results, document Q&A, chatbot conversations, human handoffs, and CRM intake. Summarize what happened this week: rough totals per category, anything notable (especially any handoffs needing human attention), and any trends worth mentioning. If the list is empty, simply say nothing happened this week. Write plain text suitable for the body of an email - no JSON, no markdown headers, just clear friendly prose."
+            },
+            {
+              "content": "=Here is this week's activity log, one line per entry:\n{{ $json.weeklyActivity.map(i => `- [${i.sourceTab}] ${i.summary} (${i.entryDate})`).join('\\n') }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "openai_summary",
+      "name": "Summarize Week (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "XQ6xQZPYrna36ztS",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Weekly Activity Report — {{ $now.format('yyyy-MM-dd') }}",
+        "message": "={{ $json.output[0].content[0].text }}",
+        "options": {
+          "sendTo": "YOUR_EMAIL_HERE"
+        }
+      },
+      "id": "gmail_draft",
+      "name": "Create Draft Report",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1584,
+        0
+      ],
+      "webhookId": "6927f845-9482-4ab8-8be7-aef2bf8f3457",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v1pr46UX7rztIDBv",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Leads",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Rejected",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Triage Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get QA Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Chatbot Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get Handoff Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Get CRM Intake Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Leads": {
+      "main": [
+        [
+          {
+            "node": "Tag Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Leads": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Rejected": {
+      "main": [
+        [
+          {
+            "node": "Tag Rejected",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Rejected": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Get Triage Log": {
+      "main": [
+        [
+          {
+            "node": "Tag Triage Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Triage Log": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Get QA Log": {
+      "main": [
+        [
+          {
+            "node": "Tag QA Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag QA Log": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Get Chatbot Log": {
+      "main": [
+        [
+          {
+            "node": "Tag Chatbot Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Chatbot Log": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 4
+          }
+        ]
+      ]
+    },
+    "Get Handoff Log": {
+      "main": [
+        [
+          {
+            "node": "Tag Handoff Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag Handoff Log": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 5
+          }
+        ]
+      ]
+    },
+    "Get CRM Intake Log": {
+      "main": [
+        [
+          {
+            "node": "Tag CRM Intake Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tag CRM Intake Log": {
+      "main": [
+        [
+          {
+            "node": "Merge All Tabs",
+            "type": "main",
+            "index": 6
+          }
+        ]
+      ]
+    },
+    "Merge All Tabs": {
+      "main": [
+        [
+          {
+            "node": "Filter Last 7 Days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Last 7 Days": {
+      "main": [
+        [
+          {
+            "node": "Aggregate All",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate All": {
+      "main": [
+        [
+          {
+            "node": "Summarize Week (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Week (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Create Draft Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "versionId": "42c0dd33-78f4-43e7-8355-9b7e9718e444",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cdc9632b0aa53560166e6d32accc080904a38a2ce3f35af3e2995fd181e8a2d4"
+  },
+  "nodeGroups": [],
+  "id": "BA9cq1JxAENQs2Dv",
+  "tags": []
+}
