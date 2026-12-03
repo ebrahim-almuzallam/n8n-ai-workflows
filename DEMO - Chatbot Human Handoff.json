@@ -1,0 +1,408 @@
+{
+  "name": "DEMO - Chatbot Human Handoff",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Chat Message (Simulated)",
+        "formDescription": "Simulates an incoming chatbot message for testing",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Message",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Session ID",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "form_trigger",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "ec7ea068-a929-4af9-9eac-9819c9f00e17"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a support chatbot. Try to answer the customer's message helpfully. Set needs_human to true (instead of answering normally) if the message expresses frustration or anger, asks for a refund or cancellation, or if you are not confident you can resolve it yourself. Otherwise set needs_human to false and give your best answer.\n\nRespond with ONLY a JSON object with these exact keys: answer (your reply to the customer, or a short note like \"Escalating to a human.\" if needs_human is true), needs_human (true or false, a real JSON boolean, not a string). No text outside the JSON object."
+            },
+            {
+              "content": "=Message: {{ $json.Message }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "ai_chat",
+      "name": "Answer or Flag (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "XQ6xQZPYrna36ztS",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "h1",
+              "name": "answer",
+              "type": "string",
+              "value": "={{ $json.output[0].content[0].text.answer }}"
+            },
+            {
+              "id": "h2",
+              "name": "needs_human",
+              "type": "boolean",
+              "value": "={{ $json.output[0].content[0].text.needs_human }}"
+            },
+            {
+              "id": "h3",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "h4",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $('Form Trigger').item.json.Message }}"
+            },
+            {
+              "id": "h5",
+              "name": "sessionId",
+              "type": "string",
+              "value": "={{ $('Form Trigger').item.json['Session ID'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "parse_ai_result",
+      "name": "Parse AI Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "hc1",
+              "leftValue": "={{ $json.needs_human }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if_needs_human",
+      "name": "Needs Human?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=New Handoff Needed — Session {{ $json.sessionId }}",
+        "message": "=A chatbot conversation needs a human.\n\nSession ID: {{ $json.sessionId }}\nMessage: {{ $json.message }}",
+        "options": {
+          "sendTo": "YOUR_EMAIL_HERE"
+        }
+      },
+      "id": "gmail_handoff_alert",
+      "name": "Draft Handoff Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        912,
+        -144
+      ],
+      "webhookId": "147f4eb2-e6ed-4582-85c9-a76a361b0a0a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v1pr46UX7rztIDBv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Handoff Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.timestamp }}",
+            "Session ID": "={{ $json.sessionId }}",
+            "Message": "={{ $json.message }}",
+            "Status": "pending"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Session ID",
+              "displayName": "Session ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets_handoff_log",
+      "name": "Log to Handoff Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        32
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Chatbot Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.timestamp }}",
+            "Session ID": "={{ $json.sessionId }}",
+            "Message": "={{ $json.message }}",
+            "Answer": "={{ $json.answer }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Session ID",
+              "displayName": "Session ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Answer",
+              "displayName": "Answer",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "sheets_chatbot_log",
+      "name": "Log to Chatbot Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        912,
+        192
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "Answer or Flag (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer or Flag (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Result": {
+      "main": [
+        [
+          {
+            "node": "Needs Human?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Human?": {
+      "main": [
+        [
+          {
+            "node": "Draft Handoff Alert",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Handoff Log",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log to Chatbot Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "versionId": "abb7562b-e511-4ec2-8f2b-2a5531b05ed4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cdc9632b0aa53560166e6d32accc080904a38a2ce3f35af3e2995fd181e8a2d4"
+  },
+  "nodeGroups": [],
+  "id": "IdHzvmUCoo5wr7VP",
+  "tags": []
+}
