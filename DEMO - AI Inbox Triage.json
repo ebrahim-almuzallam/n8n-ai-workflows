@@ -1,0 +1,321 @@
+{
+  "name": "DEMO - AI Inbox Triage",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "value": 5,
+              "unit": "minutes"
+            }
+          ]
+        },
+        "filters": {
+          "readStatus": "unread"
+        }
+      },
+      "id": "gmail_trigger",
+      "name": "Gmail Trigger",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v1pr46UX7rztIDBv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are an inbox triage assistant. Read the email and respond with ONLY a JSON object with these exact keys: category (one of: support, sales, spam, other), sentiment (one of: positive, neutral, negative), urgency (one of: low, medium, high), suggestedReply (a 1-2 sentence suggested reply to send the sender). No text outside the JSON object."
+            },
+            {
+              "content": "=Subject: {{ $json.Subject || $json.subject }}\nFrom: {{ $json.From || $json.from }}\nBody: {{ $json.snippet }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_object"
+            }
+          }
+        }
+      },
+      "id": "ai_triage",
+      "name": "AI Triage (OpenAI)",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "XQ6xQZPYrna36ztS",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1",
+              "name": "category",
+              "type": "string",
+              "value": "={{ $json.output[0].content[0].text.category }}"
+            },
+            {
+              "id": "p2",
+              "name": "sentiment",
+              "type": "string",
+              "value": "={{ $json.output[0].content[0].text.sentiment }}"
+            },
+            {
+              "id": "p3",
+              "name": "urgency",
+              "type": "string",
+              "value": "={{ $json.output[0].content[0].text.urgency }}"
+            },
+            {
+              "id": "p4",
+              "name": "suggestedReply",
+              "type": "string",
+              "value": "={{ $json.output[0].content[0].text.suggestedReply }}"
+            },
+            {
+              "id": "p5",
+              "name": "timestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "p6",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $('Gmail Trigger').item.json.From || $('Gmail Trigger').item.json.from }}"
+            },
+            {
+              "id": "p7",
+              "name": "subject",
+              "type": "string",
+              "value": "={{ $('Gmail Trigger').item.json.Subject || $('Gmail Trigger').item.json.subject }}"
+            },
+            {
+              "id": "p8",
+              "name": "threadId",
+              "type": "string",
+              "value": "={{ $('Gmail Trigger').item.json.threadId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "parse_ai_result",
+      "name": "Parse AI Result",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.3,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Re: {{ $json.subject }}",
+        "message": "={{ $json.suggestedReply }}",
+        "options": {
+          "threadId": "={{ $json.threadId }}",
+          "sendTo": "={{ $json.from }}"
+        }
+      },
+      "id": "create_draft_reply",
+      "name": "Create Draft Reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        -96
+      ],
+      "webhookId": "df00d192-f517-457d-a345-34604aadf50e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v1pr46UX7rztIDBv",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "mode": "id",
+          "value": "17SO0UnKggzlUmqmMSHZgsVbAsTBlwZRHmdX9JBF4-1A"
+        },
+        "sheetName": {
+          "mode": "name",
+          "value": "Triage Log"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $json.timestamp }}",
+            "From": "={{ $json.from }}",
+            "Subject": "={{ $json.subject }}",
+            "Category": "={{ $json.category }}",
+            "Sentiment": "={{ $json.sentiment }}",
+            "Urgency": "={{ $json.urgency }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "From",
+              "displayName": "From",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Subject",
+              "displayName": "Subject",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            },
+            {
+              "id": "Urgency",
+              "displayName": "Urgency",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "log_triage",
+      "name": "Log to Triage Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ke2934Hwwtvl9EiR",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Triage (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Triage (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Result": {
+      "main": [
+        [
+          {
+            "node": "Create Draft Reply",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Log to Triage Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true,
+    "saveExecutionProgress": true
+  },
+  "versionId": "a001df69-d108-4bbd-bee4-87b14eb0eb06",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "cdc9632b0aa53560166e6d32accc080904a38a2ce3f35af3e2995fd181e8a2d4"
+  },
+  "nodeGroups": [],
+  "id": "Rcgdr3BrySsjMmd7",
+  "tags": []
+}
